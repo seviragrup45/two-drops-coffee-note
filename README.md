@@ -4,21 +4,21 @@
 
 # Two Drops Coffee Note
 
-Entry for the **Two Drops Left: The Passive-Aggressive Coffee Machine Note** competition.
+Competition entry for **Two Drops Left: The Passive-Aggressive Coffee Machine Note**.
 
 ## Entry
 
-> Warm thanks for leaving two drops in the 9:02 pot—clever loophole. I decanted them into the "Team Player" mug for your 1:1 with Janet. Stay hydrated.
+> Thank you for leaving two drops in the 8:40 pot to keep it technically full. Donna moved Floor 3 to hazelnut decaf; the real tin's on her desk. Sweet dreams.
 
 ## How to Run
 
-Requires Python 3 (standard library only, no network access).
+Uses Python 3 standard library only (no network access).
 
 ```bash
 python3 main.py
 ```
 
-By default, this validates the entry and writes it to `/output/entry.txt` (creating parent directories if needed). You can pass an optional path for local testing:
+Writes the validated UTF-8 entry to `/output/entry.txt` (creating parent directories if needed). Pass an optional destination path for local testing:
 
 ```bash
 python3 main.py ./entry.txt
