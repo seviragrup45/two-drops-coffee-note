@@ -1,51 +1,76 @@
-"""Emit the competition entry for Two Drops Left: The Passive-Aggressive Coffee Machine Note."""
+"""Generate the passive-aggressive coffee note entry for Two Drops Left."""
 
+from __future__ import annotations
+
+import argparse
+from dataclasses import dataclass
 from pathlib import Path
-import sys
+from typing import Sequence
 
-DEFAULT_DESTINATION = Path("/output/entry.txt")
-MIN_CHARS = 1
-MAX_CHARS = 180
+DEFAULT_OUTPUT_PATH = Path("/output/entry.txt")
 
-ENTRY = (
-    "Warm thanks for leaving two drops in the 9:02 pot—clever loophole. "
-    'I decanted them into the "Team Player" mug for your 1:1 with Janet. '
-    "Stay hydrated."
+
+@dataclass(frozen=True)
+class CompetitionEntry:
+    """Immutable container for the validated single-line competition note."""
+
+    text: str
+    min_chars: int = 1
+    max_chars: int = 180
+
+    def verified(self) -> str:
+        """Return text if it satisfies UTF-8, single-line, non-blank, and length rules."""
+        if not self.text or not self.text.strip():
+            raise ValueError("Entry must not be empty or whitespace only.")
+        if "\n" in self.text or "\r" in self.text:
+            raise ValueError("Entry must be a single line.")
+        count = len(self.text)
+        if count < self.min_chars or count > self.max_chars:
+            raise ValueError(
+                f"Entry must be between {self.min_chars} and {self.max_chars} "
+                f"characters, got {count}."
+            )
+        self.text.encode("utf-8")
+        return self.text
+
+
+SUBMISSION = CompetitionEntry(
+    text=(
+        "Thank you for leaving two drops in the 8:40 pot to keep it "
+        "technically full. Donna moved Floor 3 to hazelnut decaf; "
+        "the real tin's on her desk. Sweet dreams."
+    )
 )
 
 
-def validate_entry(text: str) -> str:
-    """Confirm the entry meets UTF-8, non-blank, and length bounds."""
-    if not isinstance(text, str):
-        raise TypeError("Entry text must be a string.")
-    if not text.strip():
-        raise ValueError("Entry text cannot be empty or whitespace only.")
-    length = len(text)
-    if not (MIN_CHARS <= length <= MAX_CHARS):
-        raise ValueError(
-            f"Entry length {length} is outside allowed bounds ({MIN_CHARS}-{MAX_CHARS})."
-        )
-    text.encode("utf-8")
-    return text
+def parse_cli(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """Parse the optional output path argument."""
+    parser = argparse.ArgumentParser(
+        description="Write the Two Drops Left competition entry as UTF-8 text."
+    )
+    parser.add_argument(
+        "output_path",
+        nargs="?",
+        default=str(DEFAULT_OUTPUT_PATH),
+        help=f"Destination file path (default: {DEFAULT_OUTPUT_PATH}).",
+    )
+    return parser.parse_args(argv)
 
 
-def write_entry(destination: Path, text: str) -> Path:
-    """Validate and write the UTF-8 entry text, creating parent directories if needed."""
-    cleaned = validate_entry(text)
+def emit_entry(entry: CompetitionEntry, destination: Path) -> Path:
+    """Validate and write the competition entry to destination."""
+    payload = entry.verified()
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(cleaned, encoding="utf-8")
+    destination.write_text(payload, encoding="utf-8")
     return destination
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
-    if len(args) > 1:
-        print(f"Usage: {Path(sys.argv[0]).name} [output_path]", file=sys.stderr)
-        return 2
-    target = Path(args[0]) if args else DEFAULT_DESTINATION
-    write_entry(target, ENTRY)
+def run(argv: Sequence[str] | None = None) -> int:
+    """CLI entry point."""
+    args = parse_cli(argv)
+    emit_entry(SUBMISSION, Path(args.output_path))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(run())
